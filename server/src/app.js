@@ -4,6 +4,7 @@ const cors = require('cors');
 const { isDBConnected } = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
+const groupRoutes = require('./routes/groupRoutes');
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/groups', groupRoutes);
 
 // These two must stay last: they catch whatever the routes above did not handle.
 app.use(notFound);

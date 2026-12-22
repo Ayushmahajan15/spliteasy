@@ -2,45 +2,21 @@
 process.env.JWT_SECRET = 'test-secret-used-only-by-automated-tests';
 process.env.JWT_EXPIRES_IN = '1d';
 
-const os = require('os');
 const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
 const request = require('supertest');
-const { MongoMemoryServer } = require('mongodb-memory-server');
 const app = require('../../src/app');
 const User = require('../../src/models/User');
+const { START_TIMEOUT_MS, connectTestDB, clearTestDB, disconnectTestDB } = require('../helpers/db');
 
 const amit = { name: 'Amit', email: 'amit@example.com', password: 'secret123' };
-
-let mongo;
 
 const register = (body) => request(app).post('/api/auth/register').send(body);
 const login = (body) => request(app).post('/api/auth/login').send(body);
 const getMe = (token) => request(app).get('/api/auth/me').set('Authorization', `Bearer ${token}`);
 
-// The first run downloads a MongoDB binary, which can take several minutes.
-beforeAll(async () => {
-  mongo = await MongoMemoryServer.create();
-  await mongoose.connect(mongo.getUri(), {
-    serverSelectionTimeoutMS: 5000,
-    // The MongoDB driver loads `os` with a dynamic import(), which Jest blocks.
-    // Without it the driver sends incomplete details and the server refuses to connect.
-    runtimeAdapters: { os },
-  });
-  // Wait for the unique email index, which the duplicate tests depend on.
-  await User.init();
-}, 540000);
-
-afterEach(async () => {
-  await User.deleteMany({});
-});
-
-afterAll(async () => {
-  await mongoose.disconnect();
-  if (mongo) {
-    await mongo.stop();
-  }
-});
+beforeAll(connectTestDB, START_TIMEOUT_MS);
+afterEach(clearTestDB);
+afterAll(disconnectTestDB);
 
 describe('POST /api/auth/register', () => {
   test('creates an account and returns a token without password data', async () => {

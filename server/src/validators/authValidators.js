@@ -47,4 +47,4 @@ const loginRules = [
     .withMessage('Password is required'),
 ];
 
-module.exports = { registerRules, loginRules };
+module.exports = { emailRule, registerRules, loginRules };
