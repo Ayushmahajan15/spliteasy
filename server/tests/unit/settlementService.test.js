@@ -58,4 +58,56 @@ describe('suggestSettlements', () => {
 
     expect(suggestSettlements(balances)).toHaveLength(4);
   });
+
+  test('uses exactly n - 1 payments when everyone owes one person', () => {
+    expect(suggestSettlements(toBalances({ a: -100, b: 600, c: -200, d: -300 }))).toEqual([
+      { from: 'd', to: 'b', amount: 300 },
+      { from: 'c', to: 'b', amount: 200 },
+      { from: 'a', to: 'b', amount: 100 },
+    ]);
+  });
+
+  test('uses exactly n - 1 payments when one person owes everyone', () => {
+    expect(suggestSettlements(toBalances({ a: 100, b: -600, c: 200, d: 300 }))).toEqual([
+      { from: 'b', to: 'd', amount: 300 },
+      { from: 'b', to: 'c', amount: 200 },
+      { from: 'b', to: 'a', amount: 100 },
+    ]);
+  });
+
+  test('handles ties in the order the members are listed', () => {
+    expect(suggestSettlements(toBalances({ a: 100, b: 100, c: -100, d: -100 }))).toEqual([
+      { from: 'c', to: 'a', amount: 100 },
+      { from: 'd', to: 'b', amount: 100 },
+    ]);
+  });
+
+  test('settles matching pairs with one payment each', () => {
+    const nets = { a: 500, b: 300, c: 200, d: -200, e: -500, f: -300 };
+
+    expect(suggestSettlements(toBalances(nets))).toEqual([
+      { from: 'e', to: 'a', amount: 500 },
+      { from: 'f', to: 'b', amount: 300 },
+      { from: 'd', to: 'c', amount: 200 },
+    ]);
+  });
+
+  test('does not lose a paisa next to very large amounts', () => {
+    const nets = { a: 1000000000001, b: 1, c: -1000000000000, d: -2 };
+    const suggestions = suggestSettlements(toBalances(nets));
+
+    expect(pay(nets, suggestions)).toEqual([0, 0, 0, 0]);
+    expect(suggestions).toHaveLength(3);
+  });
+
+  test('keeps the rest of the plan after only the first payment is made', () => {
+    const nets = { a: 600, b: 400, c: -400, d: -300, e: -300 };
+    const [first, ...rest] = suggestSettlements(toBalances(nets));
+    const afterFirst = { ...nets };
+    afterFirst[first.from] += first.amount;
+    afterFirst[first.to] -= first.amount;
+
+    expect(suggestSettlements(toBalances(afterFirst))).toEqual(rest);
+    expect(pay(afterFirst, rest)).toEqual([0, 0, 0, 0, 0]);
+  });
 });
