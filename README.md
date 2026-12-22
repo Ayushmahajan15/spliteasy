@@ -228,21 +228,24 @@ This project was built with AI assistance, using two tools:
 
 - **Task:** build equal and custom splits and the expense routes, then review them for security.
 - **How Code0 helped:** it built the feature with unit and API tests. Its own review then found three defects: a very long list of people could keep the server busy, some invalid IDs caused a 500 error, and other bad requests returned 500 instead of a 4xx status.
-- **How it was checked:** with Claude Code, by reading the code, running all tests and sending requests to the running API. An amount above the maximum, an oversized request, a broken URL and deleting another person's expense were all refused. In MongoDB, the shares of both worked example expenses add up exactly to their amounts.
+- **What I verified:** I opened both worked example expenses in MongoDB Atlas and confirmed that the three stored shares add up exactly to each amount: 300000 paise for the hotel and 60000 paise for the food.
+- **Also checked with Claude Code:** requests to the running API with an amount above the maximum, an oversized body, a broken URL, and an attempt to delete another person's expense were all refused.
 - **Outcome:** all three defects fixed and covered by tests, and a maximum of Rs 1 crore per expense added.
 
 ### 3. Trying to break the settlement logic
 
 - **Task:** add test cases that could expose mistakes in the balance and settlement services.
 - **How Code0 helped:** it added 22 tests, including 1,000 random groups generated from a fixed seed, so any failure can be repeated.
-- **How it was checked:** with Claude Code, by running all 162 server tests. The logic was also broken on purpose in three ways in a temporary copy, and tests failed each time, which shows that they catch real mistakes.
+- **What I verified:** I ran the full server test suite myself, and all 162 tests passed.
+- **Also checked with Claude Code:** the logic was broken on purpose in three ways in a temporary copy, and tests failed each time, which shows that they catch real mistakes.
 - **Outcome:** no bugs found, and much stronger evidence that the logic is correct.
 
 ### 4. Expense form and list
 
 - **Task:** build the React components for adding, viewing and deleting expenses.
 - **How Code0 helped:** it built the form, the list and exact rupee-to-paise conversion, with tests.
-- **How it was checked:** with Claude Code, in a real browser with a temporary database. Rs 100 between 3 people gave shares of 33.34, 33.33 and 33.33. A custom split with the wrong total showed "Shares must add up to the total amount" and saved nothing. Delete appeared only for the person who added the expense.
+- **What I verified:** I used the app in the browser with my own account, created a group and added a Rs 100 expense. It appeared in the list with the correct payer, amount and share.
+- **Also checked with Claude Code:** in a real browser with a temporary database, Rs 100 between 3 people gave shares of 33.34, 33.33 and 33.33. A custom split with the wrong total showed "Shares must add up to the total amount" and saved nothing. Delete appeared only for the person who added the expense.
 - **Outcome:** members can add, view and delete expenses in the browser, with a live "left to assign" amount for custom splits.
 
 ## Bugs found and fixed
