@@ -1,7 +1,5 @@
-// Set before app.js is loaded. The tests never read server/.env.
-process.env.JWT_SECRET = 'test-secret-used-only-by-automated-tests';
-
 const request = require('supertest');
+const { registerUser, get, post, createGroup, addMember } = require('../helpers/api');
 const app = require('../../src/app');
 const Group = require('../../src/models/Group');
 const { START_TIMEOUT_MS, connectTestDB, clearTestDB, disconnectTestDB } = require('../helpers/db');
@@ -9,28 +7,6 @@ const { START_TIMEOUT_MS, connectTestDB, clearTestDB, disconnectTestDB } = requi
 let amit;
 let bina;
 let chirag;
-
-async function registerUser(name) {
-  const res = await request(app)
-    .post('/api/auth/register')
-    .send({ name, email: `${name.toLowerCase()}@example.com`, password: 'secret123' });
-
-  return { ...res.body.user, token: res.body.token };
-}
-
-const get = (user, path) =>
-  request(app).get(path).set('Authorization', `Bearer ${user.token}`);
-
-const post = (user, path, body) =>
-  request(app).post(path).set('Authorization', `Bearer ${user.token}`).send(body);
-
-async function createGroup(user, name = 'Goa trip') {
-  const res = await post(user, '/api/groups', { name });
-  return res.body.group;
-}
-
-const addMember = (user, groupId, email) =>
-  post(user, `/api/groups/${groupId}/members`, { email });
 
 beforeAll(connectTestDB, START_TIMEOUT_MS);
 
