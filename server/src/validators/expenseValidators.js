@@ -100,4 +100,4 @@ const expenseIdRules = [
     .withMessage('Invalid expense ID'),
 ];
 
-module.exports = { addExpenseRules, expenseIdRules };
+module.exports = { isPositivePaise, memberRule, addExpenseRules, expenseIdRules };

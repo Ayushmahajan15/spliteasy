@@ -6,6 +6,8 @@ const { notFound, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const groupRoutes = require('./routes/groupRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
+const balanceRoutes = require('./routes/balanceRoutes');
+const settlementRoutes = require('./routes/settlementRoutes');
 
 const app = express();
 
@@ -23,8 +25,10 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
-// Before /api/groups, which would otherwise check the login a second time.
+// These three come before /api/groups, which would otherwise check the login a second time.
 app.use('/api/groups/:groupId/expenses', expenseRoutes);
+app.use('/api/groups/:groupId/balances', balanceRoutes);
+app.use('/api/groups/:groupId/settlements', settlementRoutes);
 app.use('/api/groups', groupRoutes);
 
 // These two must stay last: they catch whatever the routes above did not handle.
