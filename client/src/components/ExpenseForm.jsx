@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { addExpense } from '../api/expenseApi'
 import { useAuth } from '../context/useAuth'
 import { FormError } from '../utils/errors'
+import { displayName } from '../utils/format'
 import { formatRupees, parseRupees } from '../utils/money'
 import { useForm } from '../utils/useForm'
 import FormField from './FormField'
@@ -102,7 +103,6 @@ function ExpenseForm({ groupId, members, onAdded }) {
 
   const splitType = field('splitType')
   const isEqual = splitType.value === 'equal'
-  const nameOf = (member) => (member.id === user.id ? `${member.name} (you)` : member.name)
 
   // The API names a person by position, such as participants[1] or splits[0].user.
   const peopleField = isEqual ? 'participants' : 'splits'
@@ -131,7 +131,7 @@ function ExpenseForm({ groupId, members, onAdded }) {
       <FormField label="Paid by" as="select" {...field('paidBy')}>
         {members.map((member) => (
           <option key={member.id} value={member.id}>
-            {nameOf(member)}
+            {displayName(member, user)}
           </option>
         ))}
       </FormField>
@@ -160,7 +160,7 @@ function ExpenseForm({ groupId, members, onAdded }) {
             return (
               <label key={member.id} className="choice">
                 <input type="checkbox" name={name} checked={isIncluded(value)} onChange={onChange} />
-                {nameOf(member)}
+                {displayName(member, user)}
               </label>
             )
           })}
@@ -173,7 +173,7 @@ function ExpenseForm({ groupId, members, onAdded }) {
                 return (
                   <FormField
                     key={member.id}
-                    label={nameOf(member)}
+                    label={displayName(member, user)}
                     inputMode="decimal"
                     autoComplete="off"
                     {...share}

@@ -2,17 +2,14 @@ import { useState } from 'react'
 import { deleteExpense } from '../api/expenseApi'
 import { useAuth } from '../context/useAuth'
 import { readError } from '../utils/errors'
+import { displayName, formatDate } from '../utils/format'
 import { formatRupees } from '../utils/money'
-
-const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' })
 
 // Shows the expenses in the order given. The API sends the newest first.
 function ExpenseList({ groupId, expenses, onDeleted }) {
   const { user } = useAuth()
   const [deletingId, setDeletingId] = useState('')
   const [error, setError] = useState('')
-
-  const nameOf = (person) => (person.id === user.id ? `${person.name} (you)` : person.name)
 
   async function handleDelete({ id, description, amount }) {
     // The buttons are not disabled while deleting, because that would lose keyboard focus.
@@ -48,12 +45,12 @@ function ExpenseList({ groupId, expenses, onDeleted }) {
               <strong>{formatRupees(expense.amount)}</strong>
             </div>
             <p className="muted">
-              Paid by {nameOf(expense.paidBy)} on {dateFormat.format(new Date(expense.createdAt))}
+              Paid by {displayName(expense.paidBy, user)} on {formatDate(expense.createdAt)}
             </p>
             <ul className="share-list" aria-label={`Shares of ${expense.description}`}>
               {expense.splits.map((split) => (
                 <li key={split.user.id} className="split-row">
-                  <span>{nameOf(split.user)}</span>
+                  <span>{displayName(split.user, user)}</span>
                   <span>{formatRupees(split.share)}</span>
                 </li>
               ))}

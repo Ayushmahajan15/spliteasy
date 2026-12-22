@@ -6,6 +6,7 @@
   --border: #d5dedc;
   --accent: #0f6b5f;
   --accent-dark: #0a4f46;
+  --positive: #1b6b34;
   --danger: #b3261e;
   --danger-soft: #fdecea;
   --radius: 10px;
@@ -26,7 +27,8 @@ body {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0 0 1rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -38,6 +40,11 @@ h1 {
 
 h2 {
   font-size: 1.125rem;
+}
+
+h3 {
+  margin-top: 1.5rem;
+  font-size: 1rem;
 }
 
 a {
@@ -295,7 +302,10 @@ a {
 .group-list,
 .member-list,
 .expense-list,
-.share-list {
+.share-list,
+.balance-list,
+.settlement-list,
+.payment-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -352,6 +362,30 @@ a {
   margin: 0.5rem 0 0.75rem;
   padding-left: 0.75rem;
   border-left: 3px solid var(--border);
+}
+
+.balance-list li,
+.payment-list li {
+  padding: 0.5rem 0;
+}
+
+.net-positive {
+  color: var(--positive);
+}
+
+.net-negative {
+  color: var(--danger);
+}
+
+.settlement-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 60px;
+  padding: 0.5rem 0;
+  overflow-wrap: anywhere;
 }
 
 /* Text on the left and an amount on the right. Long text wraps, the amount does not. */
