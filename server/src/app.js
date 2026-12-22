@@ -3,6 +3,7 @@ const helmet = require('helmet');
 const cors = require('cors');
 const { isDBConnected } = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -18,6 +19,8 @@ app.get('/api/health', (req, res) => {
     database: connected ? 'connected' : 'disconnected',
   });
 });
+
+app.use('/api/auth', authRoutes);
 
 // These two must stay last: they catch whatever the routes above did not handle.
 app.use(notFound);
