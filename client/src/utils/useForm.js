@@ -10,8 +10,9 @@ export function useForm(initialValues, onSubmit) {
   const [submitting, setSubmitting] = useState(false)
 
   function handleChange(event) {
-    const { name, value } = event.target
-    setValues((current) => ({ ...current, [name]: value }))
+    const { name, type, checked, value } = event.target
+    // A checkbox keeps true or false in `checked`. Its `value` never changes.
+    setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
   }
 
   async function handleSubmit(event) {
@@ -40,5 +41,5 @@ export function useForm(initialValues, onSubmit) {
   // When a field already shows its own message, the general one adds nothing.
   const formError = Object.keys(error.fields).length > 0 ? '' : error.message
 
-  return { field, formError, submitting, handleSubmit }
+  return { field, fieldErrors: error.fields, formError, submitting, handleSubmit }
 }

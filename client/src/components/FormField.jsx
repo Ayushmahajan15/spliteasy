@@ -1,7 +1,8 @@
 import { useId } from 'react'
 
 // A labelled input with its error message. Other props go straight to the input.
-function FormField({ label, error, hint, ...inputProps }) {
+// Use as="select" for a menu, with its options as children.
+function FormField({ label, error, hint, as: Control = 'input', ...controlProps }) {
   const id = useId()
   const messageId = `${id}-message`
   const message = error || hint
@@ -9,11 +10,11 @@ function FormField({ label, error, hint, ...inputProps }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input
+      <Control
         id={id}
         aria-invalid={Boolean(error)}
         aria-describedby={message ? messageId : undefined}
-        {...inputProps}
+        {...controlProps}
       />
       {message && (
         <p id={messageId} className={error ? 'field-error' : 'field-hint'}>
