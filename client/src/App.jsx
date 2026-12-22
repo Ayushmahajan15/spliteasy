@@ -1,29 +1,22 @@
-import { useEffect, useState } from 'react'
-import api from './api/axios'
+import { Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
+import Dashboard from './pages/Dashboard'
+import GroupDetails from './pages/GroupDetails'
+import Login from './pages/Login'
+import NotFound from './pages/NotFound'
+import Register from './pages/Register'
 
-// Temporary Phase 1 page: proves that React, the API and MongoDB can talk.
-// Phase 6 replaces it with the real page routes.
 function App() {
-  const [status, setStatus] = useState('Checking the server...')
-
-  useEffect(() => {
-    api
-      .get('/health')
-      .then((res) => setStatus(`API is running, database ${res.data.database}`))
-      .catch((err) =>
-        setStatus(
-          err.response
-            ? `API is running, database ${err.response.data.database}`
-            : 'Cannot reach the API. Is the server running?',
-        ),
-      )
-  }, [])
-
   return (
-    <main className="container">
-      <h1>SplitEasy</h1>
-      <p role="status">{status}</p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/groups/:groupId" element={<GroupDetails />} />
+      </Route>
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   )
 }
 
